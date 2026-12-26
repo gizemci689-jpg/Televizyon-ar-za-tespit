@@ -1,0 +1,40 @@
+
+name: APK Oluştur
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Android APK Derle
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodları indir
+        uses: actions/checkout@v4
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle izinlerini ayarla
+        run: chmod +x gradlew
+
+      - name: APK Derle
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: APK dosyasını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Televizyon-Ariza-APK
+          path: '**/build/outputs/apk/debug/*.apk'
+          if-no-files-found: error
